@@ -33,7 +33,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 --openCovera
 
 ## 3. GitHub Actions 真实运行
 
-待 `ci/github-actions` 分支推送并创建 PR 后补记 run 编号、各 job 步骤结果、artifact 与检查结论。
+- PR：[#5](https://github.com/project-scorpio/Scorpio.Aspect/pull/5)，来源分支 `ci/github-actions`，提交 `effe88e`。
+- 首次真实运行（PR 事件，run [50500497443](https://github.com/project-scorpio/Scorpio.Aspect/actions/runs/50500497443)，run_number `1`）：**成功**。创建于 2026-12-19T14:43:49Z，完成于 14:46:47Z；job `Windows / .NET 10`（ID `155822554819`）用时 **2 分 55 秒**。步骤 `Set up job → Checkout repository → Set up .NET SDK → Build, test, analyze and publish → Upload test and coverage reports → Upload packages → Post ... → Complete job` 全部 success。
+- `Build, test, analyze and publish` 日志：`Skipping Sonar analysis because SONAR_TOKEN is not set.`（预期，Aspect 无 Sonar 项目，工作流未映射该 token）；fallback 在 `Release` 下逐项目 restore/build/test，构建 0 error，`net10.0` 测试通过 34 + 18 + 28 = **80，0 失败，0 跳过**；随后 ReportGenerator 生成报告。
+- Artifact 仅 `test-results-1-1`（325,902 bytes，未过期）：已下载核对，含 `TestResults/` 下 5 份 `coverage.opencover.xml` 及 `.coverreports/` 72 个文件（包括 `index.html`）。无 `packages-*`，因为 PR 运行 `Package/Publish` 被条件跳过，符合预期。
+- PR 检查：GitHub Actions `Windows / .NET 10` 为 **SUCCESS**；旧 AppVeyor 的 `continuous-integration/appveyor/branch` 与 `/pr` 仍为 PENDING（旧外部集成，非本工作流产生）。本仓库没有 SonarCloud 检查；PR 状态 `mergeable=MERGEABLE` / `mergeStateStatus=UNSTABLE`（受旧 AppVeyor 待定状态影响，未被分支保护要求）。真实 `dev` / tag 的远程发布未在本次验证中执行（需要真实 `NUGET_API_KEY`/源，且尚未推 dev/tag）；其脚本路径已由本地模拟覆盖。
 
 ## 4. 边界与后续
 
