@@ -1,11 +1,17 @@
 # Scorpio.Aspect
 
+[![CI](https://github.com/project-scorpio/Scorpio.Aspect/actions/workflows/ci.yml/badge.svg)](https://github.com/project-scorpio/Scorpio.Aspect/actions/workflows/ci.yml)
+
 Scorpio.Aspect 是 [Scorpio.Core](https://github.com/project-scorpio/Scorpio.Core) 框架的 **AOP / 动态代理具体实现**。它在 Scorpio.Core 提供的拦截器抽象（`IInterceptor` / `IMethodInvocation` / `IProxyTargetProvider` 等）之上，接入具体代理库，让框架可以真正生成代理对象并执行拦截逻辑。
 
 ## 项目结构
 
 ```text
 Scorpio.Aspect/
+├── .config/                     # dotnet 本地工具清单（Cake / ReportGenerator / SonarScanner）
+├── .github/workflows/ci.yml     # GitHub Actions CI
+├── build/                       # Cake 构建实现
+├── docs/                        # 构建发布与验证记录
 ├── src/
 │   ├── Scorpio.AspectCore/     # 基于 AspectCore 的代理实现与属性注入
 │   ├── Scorpio.Castle.Core/    # 基于 Castle.Core 的代理实现
@@ -27,10 +33,22 @@ Scorpio.Aspect/
 ## 依赖关系
 
 三个实现项目均依赖 `Scorpio` NuGet 包（AOP 抽象与模块系统），版本由根目录
-`Directory.Packages.props` 集中管理（当前 `0.1.3`）。测试基类 `Scorpio.TestBase` 已内联到本仓库，
+`Directory.Packages.props` 集中管理（当前 `0.1.5`）。测试基类 `Scorpio.TestBase` 已内联到本仓库，
 同样依赖 `Scorpio` 包，因此本仓库不再直接引用 `Scorpio.Core` 源码。
 
 ## 构建、测试与打包
+
+推荐使用仓库的 Cake 构建入口（内部固定使用 .NET SDK `10.0.100`、Cake 6.2.0，并自动收集覆盖率）：
+
+```powershell
+./build.ps1 --openCoverage=false
+./build.ps1 --target=Build --configuration=Release
+./build.ps1 --target=Package --configuration=Release
+```
+
+`--openCoverage=false` 只是不自动打开浏览器；覆盖率报告仍生成在 `.coverreports/index.html`。CI（GitHub Actions）在 `windows-latest` 上运行同一入口：PR/main 执行构建、测试和覆盖率报告，`dev` 与 `v*` tag 另外打包并按密钥配置发布。完整目标、版本规则、Secrets 与发布流程见 [构建与发布](docs/build-and-release.md)，迁移验证证据见 [验证记录](docs/verification.md)。
+
+也可以手动调用 dotnet（用于单项目调试，不负责 CI 的版本/覆盖率/发布规则）：
 
 ```powershell
 dotnet restore Scorpio.Aspect.slnx
