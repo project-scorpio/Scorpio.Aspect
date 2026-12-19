@@ -416,3 +416,9 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Local CI tooling output
+.dotnet/
+.coverreports/
+TestResults/
+tools/
