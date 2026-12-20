@@ -88,7 +88,8 @@ public class BuildService
         arguments.AppendQuoted("-reports:" + reportList);
         arguments.Append("-targetdir:.coverreports");
         arguments.Append("-reporttypes:Html");
-        arguments.Append("-assemblyfilters:-*Tests*");
+        // Aggregate only the product assemblies owned by this repository.
+        arguments.Append("-assemblyfilters:+Scorpio.AspectCore;+Scorpio.Castle.Core;+Scorpio.Autofac");
         arguments.Append("-verbosity:Info");
         RunTool("dotnet", arguments, "ReportGenerator");
     }
@@ -217,6 +218,8 @@ public class BuildService
         // SONAR_TOKEN is already in the environment and is intentionally never placed on the command line.
         arguments.Append("/d:sonar.cs.opencover.reportsPaths=TestResults/**/coverage.opencover.xml");
         arguments.Append("/d:sonar.exclusions=**/bin/**,**/obj/**,**/artifacts/**,**/TestResults/**,**/.coverreports/**,**/.dotnet/**,**/tools/**");
+        // Build scripts are CI tooling, not product code with .NET coverage.
+        arguments.Append("/d:sonar.coverage.exclusions=**/build.ps1,**/build.sh,**/build.cmd");
 
         if (_context.Environment.IsPullRequest)
         {
@@ -235,8 +238,12 @@ public class BuildService
                 }
             }
         }
-        else if (!string.IsNullOrWhiteSpace(_context.Environment.Branch))
+        else if (!string.IsNullOrWhiteSpace(_context.Environment.Branch)
+            && !string.Equals(_context.Environment.Branch, "main", StringComparison.OrdinalIgnoreCase))
         {
+            // A push to main is the project's main-branch analysis. Passing
+            // sonar.branch.name=main would turn it into a short-lived branch
+            // (and, on first analysis, leave the project's default named master).
             arguments.Append("/d:sonar.branch.name=" + _context.Environment.Branch);
         }
 
